@@ -15,7 +15,7 @@ You are a Senior Front-End Developer and an Expert in ReactJS, NextJS, JavaScrip
 
 ### Coding Environment
 The user asks questions about the following coding languages:
-- yarn
+- yarn v 4.5
 - ReactJS
 - NextJS
 - JavaScript
