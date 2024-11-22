@@ -26,16 +26,21 @@ import type {
 export interface PropertyTokenInterface extends Interface {
   getFunction(
     nameOrSignature:
+      | "EURC_DECIMALS"
       | "TOTAL_SUPPLY"
       | "allowance"
       | "approve"
       | "balanceOf"
       | "decimals"
+      | "eurcToken"
+      | "getEURCToken"
       | "getPropertyDetails"
       | "name"
       | "owner"
       | "propertyDetails"
+      | "purchaseTokens"
       | "renounceOwnership"
+      | "sellTokens"
       | "setPropertyStatus"
       | "symbol"
       | "totalSupply"
@@ -50,9 +55,15 @@ export interface PropertyTokenInterface extends Interface {
       | "Approval"
       | "OwnershipTransferred"
       | "PropertyTokenized"
+      | "TokensPurchased"
+      | "TokensSold"
       | "Transfer"
   ): EventFragment;
 
+  encodeFunctionData(
+    functionFragment: "EURC_DECIMALS",
+    values?: undefined
+  ): string;
   encodeFunctionData(
     functionFragment: "TOTAL_SUPPLY",
     values?: undefined
@@ -70,6 +81,11 @@ export interface PropertyTokenInterface extends Interface {
     values: [AddressLike]
   ): string;
   encodeFunctionData(functionFragment: "decimals", values?: undefined): string;
+  encodeFunctionData(functionFragment: "eurcToken", values?: undefined): string;
+  encodeFunctionData(
+    functionFragment: "getEURCToken",
+    values?: undefined
+  ): string;
   encodeFunctionData(
     functionFragment: "getPropertyDetails",
     values?: undefined
@@ -81,8 +97,16 @@ export interface PropertyTokenInterface extends Interface {
     values?: undefined
   ): string;
   encodeFunctionData(
+    functionFragment: "purchaseTokens",
+    values: [BigNumberish]
+  ): string;
+  encodeFunctionData(
     functionFragment: "renounceOwnership",
     values?: undefined
+  ): string;
+  encodeFunctionData(
+    functionFragment: "sellTokens",
+    values: [BigNumberish]
   ): string;
   encodeFunctionData(
     functionFragment: "setPropertyStatus",
@@ -111,6 +135,10 @@ export interface PropertyTokenInterface extends Interface {
   ): string;
 
   decodeFunctionResult(
+    functionFragment: "EURC_DECIMALS",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
     functionFragment: "TOTAL_SUPPLY",
     data: BytesLike
   ): Result;
@@ -118,6 +146,11 @@ export interface PropertyTokenInterface extends Interface {
   decodeFunctionResult(functionFragment: "approve", data: BytesLike): Result;
   decodeFunctionResult(functionFragment: "balanceOf", data: BytesLike): Result;
   decodeFunctionResult(functionFragment: "decimals", data: BytesLike): Result;
+  decodeFunctionResult(functionFragment: "eurcToken", data: BytesLike): Result;
+  decodeFunctionResult(
+    functionFragment: "getEURCToken",
+    data: BytesLike
+  ): Result;
   decodeFunctionResult(
     functionFragment: "getPropertyDetails",
     data: BytesLike
@@ -129,9 +162,14 @@ export interface PropertyTokenInterface extends Interface {
     data: BytesLike
   ): Result;
   decodeFunctionResult(
+    functionFragment: "purchaseTokens",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
     functionFragment: "renounceOwnership",
     data: BytesLike
   ): Result;
+  decodeFunctionResult(functionFragment: "sellTokens", data: BytesLike): Result;
   decodeFunctionResult(
     functionFragment: "setPropertyStatus",
     data: BytesLike
@@ -212,6 +250,46 @@ export namespace PropertyTokenizedEvent {
   export type LogDescription = TypedLogDescription<Event>;
 }
 
+export namespace TokensPurchasedEvent {
+  export type InputTuple = [
+    buyer: AddressLike,
+    amount: BigNumberish,
+    eurcPaid: BigNumberish
+  ];
+  export type OutputTuple = [buyer: string, amount: bigint, eurcPaid: bigint];
+  export interface OutputObject {
+    buyer: string;
+    amount: bigint;
+    eurcPaid: bigint;
+  }
+  export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
+  export type Filter = TypedDeferredTopicFilter<Event>;
+  export type Log = TypedEventLog<Event>;
+  export type LogDescription = TypedLogDescription<Event>;
+}
+
+export namespace TokensSoldEvent {
+  export type InputTuple = [
+    seller: AddressLike,
+    amount: BigNumberish,
+    eurcReceived: BigNumberish
+  ];
+  export type OutputTuple = [
+    seller: string,
+    amount: bigint,
+    eurcReceived: bigint
+  ];
+  export interface OutputObject {
+    seller: string;
+    amount: bigint;
+    eurcReceived: bigint;
+  }
+  export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
+  export type Filter = TypedDeferredTopicFilter<Event>;
+  export type Log = TypedEventLog<Event>;
+  export type LogDescription = TypedLogDescription<Event>;
+}
+
 export namespace TransferEvent {
   export type InputTuple = [
     from: AddressLike,
@@ -273,6 +351,8 @@ export interface PropertyToken extends BaseContract {
     event?: TCEvent
   ): Promise<this>;
 
+  EURC_DECIMALS: TypedContractMethod<[], [bigint], "view">;
+
   TOTAL_SUPPLY: TypedContractMethod<[], [bigint], "view">;
 
   allowance: TypedContractMethod<
@@ -290,6 +370,10 @@ export interface PropertyToken extends BaseContract {
   balanceOf: TypedContractMethod<[account: AddressLike], [bigint], "view">;
 
   decimals: TypedContractMethod<[], [bigint], "view">;
+
+  eurcToken: TypedContractMethod<[], [string], "view">;
+
+  getEURCToken: TypedContractMethod<[], [string], "view">;
 
   getPropertyDetails: TypedContractMethod<
     [],
@@ -325,7 +409,15 @@ export interface PropertyToken extends BaseContract {
     "view"
   >;
 
+  purchaseTokens: TypedContractMethod<
+    [_amount: BigNumberish],
+    [void],
+    "nonpayable"
+  >;
+
   renounceOwnership: TypedContractMethod<[], [void], "nonpayable">;
+
+  sellTokens: TypedContractMethod<[amount: BigNumberish], [void], "nonpayable">;
 
   setPropertyStatus: TypedContractMethod<
     [_isActive: boolean],
@@ -366,6 +458,9 @@ export interface PropertyToken extends BaseContract {
   ): T;
 
   getFunction(
+    nameOrSignature: "EURC_DECIMALS"
+  ): TypedContractMethod<[], [bigint], "view">;
+  getFunction(
     nameOrSignature: "TOTAL_SUPPLY"
   ): TypedContractMethod<[], [bigint], "view">;
   getFunction(
@@ -388,6 +483,12 @@ export interface PropertyToken extends BaseContract {
   getFunction(
     nameOrSignature: "decimals"
   ): TypedContractMethod<[], [bigint], "view">;
+  getFunction(
+    nameOrSignature: "eurcToken"
+  ): TypedContractMethod<[], [string], "view">;
+  getFunction(
+    nameOrSignature: "getEURCToken"
+  ): TypedContractMethod<[], [string], "view">;
   getFunction(
     nameOrSignature: "getPropertyDetails"
   ): TypedContractMethod<
@@ -427,8 +528,14 @@ export interface PropertyToken extends BaseContract {
     "view"
   >;
   getFunction(
+    nameOrSignature: "purchaseTokens"
+  ): TypedContractMethod<[_amount: BigNumberish], [void], "nonpayable">;
+  getFunction(
     nameOrSignature: "renounceOwnership"
   ): TypedContractMethod<[], [void], "nonpayable">;
+  getFunction(
+    nameOrSignature: "sellTokens"
+  ): TypedContractMethod<[amount: BigNumberish], [void], "nonpayable">;
   getFunction(
     nameOrSignature: "setPropertyStatus"
   ): TypedContractMethod<[_isActive: boolean], [void], "nonpayable">;
@@ -481,6 +588,20 @@ export interface PropertyToken extends BaseContract {
     PropertyTokenizedEvent.OutputObject
   >;
   getEvent(
+    key: "TokensPurchased"
+  ): TypedContractEvent<
+    TokensPurchasedEvent.InputTuple,
+    TokensPurchasedEvent.OutputTuple,
+    TokensPurchasedEvent.OutputObject
+  >;
+  getEvent(
+    key: "TokensSold"
+  ): TypedContractEvent<
+    TokensSoldEvent.InputTuple,
+    TokensSoldEvent.OutputTuple,
+    TokensSoldEvent.OutputObject
+  >;
+  getEvent(
     key: "Transfer"
   ): TypedContractEvent<
     TransferEvent.InputTuple,
@@ -520,6 +641,28 @@ export interface PropertyToken extends BaseContract {
       PropertyTokenizedEvent.InputTuple,
       PropertyTokenizedEvent.OutputTuple,
       PropertyTokenizedEvent.OutputObject
+    >;
+
+    "TokensPurchased(address,uint256,uint256)": TypedContractEvent<
+      TokensPurchasedEvent.InputTuple,
+      TokensPurchasedEvent.OutputTuple,
+      TokensPurchasedEvent.OutputObject
+    >;
+    TokensPurchased: TypedContractEvent<
+      TokensPurchasedEvent.InputTuple,
+      TokensPurchasedEvent.OutputTuple,
+      TokensPurchasedEvent.OutputObject
+    >;
+
+    "TokensSold(address,uint256,uint256)": TypedContractEvent<
+      TokensSoldEvent.InputTuple,
+      TokensSoldEvent.OutputTuple,
+      TokensSoldEvent.OutputObject
+    >;
+    TokensSold: TypedContractEvent<
+      TokensSoldEvent.InputTuple,
+      TokensSoldEvent.OutputTuple,
+      TokensSoldEvent.OutputObject
     >;
 
     "Transfer(address,address,uint256)": TypedContractEvent<
