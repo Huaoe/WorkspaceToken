@@ -1,18 +1,7 @@
 {
   "abi": [
     {
-      "inputs": [
-        {
-          "internalType": "address",
-          "name": "_rewardsToken",
-          "type": "address"
-        },
-        {
-          "internalType": "address",
-          "name": "initialOwner",
-          "type": "address"
-        }
-      ],
+      "inputs": [],
       "stateMutability": "nonpayable",
       "type": "constructor"
     },
@@ -67,13 +56,32 @@
           "type": "address"
         },
         {
-          "indexed": true,
+          "indexed": false,
           "internalType": "address",
-          "name": "stakingRewards",
+          "name": "stakingContract",
           "type": "address"
         }
       ],
-      "name": "StakingRewardsCreated",
+      "name": "StakingContractCreated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "stakingContract",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "StakingContractFunded",
       "type": "event"
     },
     {
@@ -85,16 +93,16 @@
         },
         {
           "internalType": "uint256",
-          "name": "rewardsDuration",
+          "name": "rewardRate",
           "type": "uint256"
         },
         {
           "internalType": "uint256",
-          "name": "rewardsAmount",
+          "name": "rewardsDuration",
           "type": "uint256"
         }
       ],
-      "name": "createStakingRewards",
+      "name": "createStakingContract",
       "outputs": [
         {
           "internalType": "address",
@@ -102,6 +110,37 @@
           "type": "address"
         }
       ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "fundContract",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "propertyToken",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "fundStakingContract",
+      "outputs": [],
       "stateMutability": "nonpayable",
       "type": "function"
     },
@@ -119,13 +158,19 @@
       "type": "function"
     },
     {
-      "inputs": [],
-      "name": "getStakingContractsCount",
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "propertyToken",
+          "type": "address"
+        }
+      ],
+      "name": "getStakingContracts",
       "outputs": [
         {
-          "internalType": "uint256",
+          "internalType": "address[]",
           "name": "",
-          "type": "uint256"
+          "type": "address[]"
         }
       ],
       "stateMutability": "view",
@@ -135,38 +180,13 @@
       "inputs": [
         {
           "internalType": "address",
-          "name": "propertyToken",
+          "name": "_eurcToken",
           "type": "address"
         }
       ],
-      "name": "getStakingRewards",
-      "outputs": [
-        {
-          "internalType": "address",
-          "name": "",
-          "type": "address"
-        }
-      ],
-      "stateMutability": "view",
-      "type": "function"
-    },
-    {
-      "inputs": [
-        {
-          "internalType": "address",
-          "name": "propertyToken",
-          "type": "address"
-        }
-      ],
-      "name": "hasStakingRewards",
-      "outputs": [
-        {
-          "internalType": "bool",
-          "name": "",
-          "type": "bool"
-        }
-      ],
-      "stateMutability": "view",
+      "name": "initialize",
+      "outputs": [],
+      "stateMutability": "nonpayable",
       "type": "function"
     },
     {
@@ -188,45 +208,6 @@
           "internalType": "address",
           "name": "",
           "type": "address"
-        }
-      ],
-      "name": "propertyToStaking",
-      "outputs": [
-        {
-          "internalType": "address",
-          "name": "",
-          "type": "address"
-        }
-      ],
-      "stateMutability": "view",
-      "type": "function"
-    },
-    {
-      "inputs": [],
-      "name": "renounceOwnership",
-      "outputs": [],
-      "stateMutability": "nonpayable",
-      "type": "function"
-    },
-    {
-      "inputs": [],
-      "name": "rewardsToken",
-      "outputs": [
-        {
-          "internalType": "contract IERC20",
-          "name": "",
-          "type": "address"
-        }
-      ],
-      "stateMutability": "view",
-      "type": "function"
-    },
-    {
-      "inputs": [
-        {
-          "internalType": "uint256",
-          "name": "",
-          "type": "uint256"
         }
       ],
       "name": "stakingContracts",
@@ -253,19 +234,6 @@
         }
       ],
       "stateMutability": "view",
-      "type": "function"
-    },
-    {
-      "inputs": [
-        {
-          "internalType": "address",
-          "name": "newOwner",
-          "type": "address"
-        }
-      ],
-      "name": "transferOwnership",
-      "outputs": [],
-      "stateMutability": "nonpayable",
       "type": "function"
     }
   ]

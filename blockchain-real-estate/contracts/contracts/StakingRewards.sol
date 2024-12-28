@@ -42,7 +42,6 @@ contract StakingRewards is Initializable, OwnableUpgradeable, UUPSUpgradeable {
     ) external initializer {
         require(_stakingToken != address(0), "StakingRewards: staking token is zero address");
         require(_rewardToken != address(0), "StakingRewards: reward token is zero address");
-        require(_rewardRate > 0, "StakingRewards: reward rate must be greater than zero");
         require(_duration > 0, "StakingRewards: duration must be greater than zero");
 
         __Ownable_init(msg.sender);
@@ -79,40 +78,22 @@ contract StakingRewards is Initializable, OwnableUpgradeable, UUPSUpgradeable {
             return rewardPerTokenStored;
         }
 
-        // Calculate rewards for the exact duration
         uint256 timeElapsed = lastTimeRewardApplicable() - updatedAt;
-        
-        // Calculate rewards with full precision
-        // rewardRate is in reward tokens (6 decimals)
-        // _totalSupply is in staking tokens (18 decimals)
-        // We need to scale by 1e18 for precision and handle the decimal difference (1e12)
-        uint256 rewardAmount = timeElapsed * rewardRate * 1e30; // 1e18 (precision) + 1e12 (decimal diff)
+        uint256 rewardAmount = timeElapsed * rewardRate * 1e30;
         uint256 rewardsPerToken = rewardAmount / _totalSupply;
         
         return rewardPerTokenStored + rewardsPerToken;
     }
 
     function earned(address account) public view returns (uint256) {
-        // Calculate new rewards since last update
         uint256 latestRewardPerToken = rewardPerToken();
         uint256 rewardPerTokenDelta = latestRewardPerToken - userRewardPerTokenPaid[account];
-        
-        // _balances[account] is in staking tokens (18 decimals)
-        // rewardPerTokenDelta includes our 1e30 scaling
-        // Divide by 1e30 to get back to reward token decimals (6)
         uint256 newRewards = (_balances[account] * rewardPerTokenDelta) / 1e30;
-        
-        // Add to existing rewards
         return rewards[account] + newRewards;
     }
 
     function stake(uint256 amount) external updateReward(msg.sender) {
         require(amount > 0, "StakingRewards: amount = 0");
-        
-        // Check balance first to ensure proper error
-        uint256 balance = stakingToken.balanceOf(msg.sender);
-        require(balance >= amount, "ERC20InsufficientBalance");
-        
         _totalSupply += amount;
         _balances[msg.sender] += amount;
         stakingToken.safeTransferFrom(msg.sender, address(this), amount);
@@ -121,8 +102,6 @@ contract StakingRewards is Initializable, OwnableUpgradeable, UUPSUpgradeable {
 
     function withdraw(uint256 amount) public updateReward(msg.sender) {
         require(amount > 0, "StakingRewards: amount = 0");
-        require(_balances[msg.sender] >= amount, "StakingRewards: insufficient balance");
-        
         _totalSupply -= amount;
         _balances[msg.sender] -= amount;
         stakingToken.safeTransfer(msg.sender, amount);
@@ -162,12 +141,9 @@ contract StakingRewards is Initializable, OwnableUpgradeable, UUPSUpgradeable {
             rewardRate = (reward + leftover) / duration;
         }
 
-        // Ensure we have enough balance for the entire duration
-        uint256 balance = rewardToken.balanceOf(address(this));
-        require(rewardRate <= balance / duration, "StakingRewards: insufficient reward balance");
-
         finishAt = block.timestamp + duration;
         updatedAt = block.timestamp;
+
         emit RewardAdded(reward);
     }
 
